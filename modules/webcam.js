@@ -19,6 +19,9 @@ export class WebcamCapture {
 
       this.videoElement.srcObject = this.stream;
 
+      // Explicitly play the video
+      await this.videoElement.play();
+
       return this.stream;
     } catch (error) {
       console.error("Error accessing webcam:", error);

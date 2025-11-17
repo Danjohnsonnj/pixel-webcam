@@ -6,7 +6,6 @@ export class PixelRenderer {
     this.canvas = document.getElementById(canvasElementId);
     this.ctx = this.canvas.getContext("2d", {
       alpha: false,
-      desynchronized: true, // Hint for better performance
     });
 
     // Video dimensions
@@ -39,6 +38,8 @@ export class PixelRenderer {
   setGridSize(rows, cols) {
     this.gridRows = Math.max(1, Math.min(200, rows));
     this.gridCols = Math.max(1, Math.min(200, cols));
+    console.log(`Grid size updated: ${this.gridRows}x${this.gridCols}`);
+    this.updateCanvasSize();
   }
 
   updateCanvasSize() {
@@ -72,7 +73,19 @@ export class PixelRenderer {
   }
 
   render(videoElement) {
-    if (!videoElement || videoElement.readyState < 2) return;
+    if (!videoElement || videoElement.readyState < 2) {
+      console.warn("Video not ready:", videoElement?.readyState);
+      return;
+    }
+
+    // Log first pixel color to see if video is actually changing
+    if (this.frameCount % 60 === 0) {
+      console.log(
+        `Frame ${this.frameCount}: canvas=${this.canvas.width}x${
+          this.canvas.height
+        }, video time=${videoElement.currentTime.toFixed(2)}s`
+      );
+    }
 
     // Draw current video frame to offscreen canvas
     this.offscreenCtx.drawImage(
@@ -127,8 +140,7 @@ export class PixelRenderer {
       const fps = this.frameCount;
       this.frameCount = 0;
       this.lastFrameTime = now;
-      // Uncomment to see FPS in console
-      // console.log(`FPS: ${fps}`);
+      console.log(`FPS: ${fps}`);
     }
   }
 }
