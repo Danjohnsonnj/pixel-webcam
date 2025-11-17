@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Webcam</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <button id="toggleControls" class="toggle-btn" aria-label="Toggle controls">⚙️ Controls</button>
+
+    <div id="controls" class="controls hidden">
+      <div class="control-group">
+        <label for="gridRows">Rows:</label>
+        <input type="number" id="gridRows" min="1" max="200" value="20">
+      </div>
+      <div class="control-group">
+        <label for="gridCols">Columns:</label>
+        <input type="number" id="gridCols" min="1" max="200" value="30">
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="pixelCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Hidden video element for webcam stream -->
+  <video id="webcam" autoplay playsinline></video>
+
+  <script type="module" src="main.js"></script>
+</body>
+
+</html>

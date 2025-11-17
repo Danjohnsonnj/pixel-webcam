@@ -1,0 +1,98 @@
+// Main application entry point
+import { WebcamCapture } from "./modules/webcam.js";
+import { PixelRenderer } from "./modules/renderer.js";
+import { UIController } from "./modules/ui.js";
+
+class PixelWebcamApp {
+  constructor() {
+    this.webcam = null;
+    this.renderer = null;
+    this.ui = null;
+    this.animationFrameId = null;
+  }
+
+  async init() {
+    try {
+      // Initialize modules
+      this.webcam = new WebcamCapture("webcam");
+      this.renderer = new PixelRenderer("pixelCanvas");
+      this.ui = new UIController({
+        toggleBtn: "toggleControls",
+        controlsPanel: "controls",
+        rowsInput: "gridRows",
+        colsInput: "gridCols",
+      });
+
+      // Set up event listeners
+      this.setupEventListeners();
+
+      // Start webcam
+      await this.webcam.start();
+
+      // Wait for video metadata to load
+      await this.webcam.waitForVideo();
+
+      // Initialize renderer with video dimensions
+      const { videoWidth, videoHeight } = this.webcam.getVideoDimensions();
+      this.renderer.setVideoDimensions(videoWidth, videoHeight);
+      this.renderer.updateCanvasSize();
+
+      // Start rendering loop
+      this.startRenderLoop();
+
+      console.log("Pixel Webcam initialized successfully");
+    } catch (error) {
+      console.error("Failed to initialize:", error);
+      alert(
+        "Failed to access webcam. Please ensure you have granted camera permissions."
+      );
+    }
+  }
+
+  setupEventListeners() {
+    // Grid size changes
+    this.ui.onGridSizeChange((rows, cols) => {
+      this.renderer.setGridSize(rows, cols);
+    });
+
+    // Window resize
+    window.addEventListener("resize", () => {
+      this.renderer.updateCanvasSize();
+    });
+
+    // Handle visibility change to pause/resume when tab is hidden
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        this.stopRenderLoop();
+      } else {
+        this.startRenderLoop();
+      }
+    });
+  }
+
+  startRenderLoop() {
+    const render = () => {
+      this.renderer.render(this.webcam.videoElement);
+      this.animationFrameId = requestAnimationFrame(render);
+    };
+    render();
+  }
+
+  stopRenderLoop() {
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+  }
+}
+
+// Initialize app when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const app = new PixelWebcamApp();
+    app.init();
+  });
+} else {
+  const app = new PixelWebcamApp();
+  app.init();
+}

@@ -1,0 +1,134 @@
+// Pixel rendering module - handles canvas operations and grid rendering
+import { ColorProcessor } from "./color.js";
+
+export class PixelRenderer {
+  constructor(canvasElementId) {
+    this.canvas = document.getElementById(canvasElementId);
+    this.ctx = this.canvas.getContext("2d", {
+      alpha: false,
+      desynchronized: true, // Hint for better performance
+    });
+
+    // Video dimensions
+    this.videoWidth = 0;
+    this.videoHeight = 0;
+
+    // Grid settings
+    this.gridRows = 20;
+    this.gridCols = 30;
+
+    // Off-screen canvas for video sampling
+    this.offscreenCanvas = document.createElement("canvas");
+    this.offscreenCtx = this.offscreenCanvas.getContext("2d", {
+      alpha: false,
+      willReadFrequently: true, // Optimize for frequent getImageData calls
+    });
+
+    // Performance tracking
+    this.lastFrameTime = 0;
+    this.frameCount = 0;
+  }
+
+  setVideoDimensions(width, height) {
+    this.videoWidth = width;
+    this.videoHeight = height;
+    this.offscreenCanvas.width = width;
+    this.offscreenCanvas.height = height;
+  }
+
+  setGridSize(rows, cols) {
+    this.gridRows = Math.max(1, Math.min(200, rows));
+    this.gridCols = Math.max(1, Math.min(200, cols));
+  }
+
+  updateCanvasSize() {
+    if (!this.videoWidth || !this.videoHeight) return;
+
+    const videoAspectRatio = this.videoWidth / this.videoHeight;
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    const windowAspectRatio = windowWidth / windowHeight;
+
+    let canvasWidth, canvasHeight;
+
+    // Maintain aspect ratio while fitting in viewport
+    if (windowAspectRatio > videoAspectRatio) {
+      // Window is wider than video
+      canvasHeight = windowHeight;
+      canvasWidth = canvasHeight * videoAspectRatio;
+    } else {
+      // Window is taller than video
+      canvasWidth = windowWidth;
+      canvasHeight = canvasWidth / videoAspectRatio;
+    }
+
+    // Set canvas resolution to match grid for crisp pixels
+    this.canvas.width = this.gridCols;
+    this.canvas.height = this.gridRows;
+
+    // Set display size via CSS
+    this.canvas.style.width = `${canvasWidth}px`;
+    this.canvas.style.height = `${canvasHeight}px`;
+  }
+
+  render(videoElement) {
+    if (!videoElement || videoElement.readyState < 2) return;
+
+    // Draw current video frame to offscreen canvas
+    this.offscreenCtx.drawImage(
+      videoElement,
+      0,
+      0,
+      this.videoWidth,
+      this.videoHeight
+    );
+
+    // Get image data from offscreen canvas
+    const imageData = this.offscreenCtx.getImageData(
+      0,
+      0,
+      this.videoWidth,
+      this.videoHeight
+    );
+
+    // Calculate block dimensions
+    const blockWidth = this.videoWidth / this.gridCols;
+    const blockHeight = this.videoHeight / this.gridRows;
+
+    // Clear canvas
+    this.ctx.clearRect(0, 0, this.gridCols, this.gridRows);
+
+    // Render each grid cell
+    for (let row = 0; row < this.gridRows; row++) {
+      for (let col = 0; col < this.gridCols; col++) {
+        const startX = col * blockWidth;
+        const startY = row * blockHeight;
+
+        // Get average color for this block
+        const color = ColorProcessor.getAverageColor(
+          imageData.data,
+          startX,
+          startY,
+          blockWidth,
+          blockHeight,
+          this.videoWidth
+        );
+
+        // Draw pixel block
+        this.ctx.fillStyle = ColorProcessor.toRGBString(color);
+        this.ctx.fillRect(col, row, 1, 1);
+      }
+    }
+
+    // Performance tracking
+    this.frameCount++;
+    const now = performance.now();
+    if (now - this.lastFrameTime >= 1000) {
+      const fps = this.frameCount;
+      this.frameCount = 0;
+      this.lastFrameTime = now;
+      // Uncomment to see FPS in console
+      // console.log(`FPS: ${fps}`);
+    }
+  }
+}
