@@ -19,6 +19,8 @@ class PixelWebcamApp {
       this.ui = new UIController({
         toggleBtn: "toggleControls",
         controlsPanel: "controls",
+        scaleInput: "gridScale",
+        scaleValue: "scaleValue",
         rowsInput: "gridRows",
         colsInput: "gridCols",
       });
@@ -38,6 +40,10 @@ class PixelWebcamApp {
       this.renderer.updateCanvasSize();
 
       // Sync UI inputs with calculated grid
+      this.ui.setDefaultGrid(
+        this.renderer.defaultGridRows,
+        this.renderer.defaultGridCols
+      );
       this.ui.setGridSize(this.renderer.gridRows, this.renderer.gridCols);
 
       // Start rendering loop
@@ -53,7 +59,13 @@ class PixelWebcamApp {
   }
 
   setupEventListeners() {
-    // Grid size changes
+    // Scale changes
+    this.ui.onScaleChange((scale) => {
+      this.renderer.applyScale(scale);
+      this.ui.setGridSize(this.renderer.gridRows, this.renderer.gridCols);
+    });
+
+    // Manual grid size changes
     this.ui.onGridSizeChange((rows, cols) => {
       this.renderer.setGridSize(rows, cols);
     });

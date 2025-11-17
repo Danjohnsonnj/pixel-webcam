@@ -16,6 +16,10 @@ export class PixelRenderer {
     this.gridRows = 20;
     this.gridCols = 30;
 
+    // Store default grid for scaling
+    this.defaultGridRows = 20;
+    this.defaultGridCols = 30;
+
     // Off-screen canvas for video sampling
     this.offscreenCanvas = document.createElement("canvas");
     this.offscreenCtx = this.offscreenCanvas.getContext("2d", {
@@ -54,8 +58,21 @@ export class PixelRenderer {
       this.gridCols = Math.ceil(100 * videoAspectRatio);
     }
 
+    // Store as defaults for scaling
+    this.defaultGridRows = this.gridRows;
+    this.defaultGridCols = this.gridCols;
+
     console.log(
       `Default grid calculated: ${this.gridRows} rows x ${this.gridCols} cols`
+    );
+  }
+
+  applyScale(scale) {
+    this.gridRows = Math.max(1, Math.round(this.defaultGridRows * scale));
+    this.gridCols = Math.max(1, Math.round(this.defaultGridCols * scale));
+    this.updateCanvasSize();
+    console.log(
+      `Grid scaled to: ${this.gridRows} rows x ${this.gridCols} cols (${scale}x)`
     );
   }
 

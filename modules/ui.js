@@ -3,10 +3,17 @@ export class UIController {
   constructor(elements) {
     this.toggleBtn = document.getElementById(elements.toggleBtn);
     this.controlsPanel = document.getElementById(elements.controlsPanel);
+    this.scaleInput = document.getElementById(elements.scaleInput);
+    this.scaleValue = document.getElementById(elements.scaleValue);
     this.rowsInput = document.getElementById(elements.rowsInput);
     this.colsInput = document.getElementById(elements.colsInput);
 
     this.gridChangeCallback = null;
+    this.scaleChangeCallback = null;
+
+    // Store default grid values for scaling
+    this.defaultRows = 20;
+    this.defaultCols = 30;
 
     this.setupEventListeners();
   }
@@ -17,12 +24,19 @@ export class UIController {
       this.controlsPanel.classList.toggle("hidden");
     });
 
-    // Handle grid size changes
+    // Handle scale changes
+    this.scaleInput.addEventListener("input", () => {
+      this.handleScaleChange();
+    });
+
+    // Handle manual grid size changes (resets scale)
     this.rowsInput.addEventListener("input", () => {
+      this.resetScale();
       this.handleGridChange();
     });
 
     this.colsInput.addEventListener("input", () => {
+      this.resetScale();
       this.handleGridChange();
     });
 
@@ -30,10 +44,25 @@ export class UIController {
     [this.rowsInput, this.colsInput].forEach((input) => {
       input.addEventListener("keypress", (e) => {
         if (e.key === "Enter") {
+          this.resetScale();
           this.handleGridChange();
         }
       });
     });
+  }
+
+  handleScaleChange() {
+    const scale = parseFloat(this.scaleInput.value);
+    this.scaleValue.textContent = scale.toFixed(1);
+
+    if (this.scaleChangeCallback) {
+      this.scaleChangeCallback(scale);
+    }
+  }
+
+  resetScale() {
+    this.scaleInput.value = 1;
+    this.scaleValue.textContent = "1.0";
   }
 
   handleGridChange() {
@@ -51,6 +80,15 @@ export class UIController {
 
   onGridSizeChange(callback) {
     this.gridChangeCallback = callback;
+  }
+
+  onScaleChange(callback) {
+    this.scaleChangeCallback = callback;
+  }
+
+  setDefaultGrid(rows, cols) {
+    this.defaultRows = rows;
+    this.defaultCols = cols;
   }
 
   getGridSize() {
