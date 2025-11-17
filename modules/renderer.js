@@ -8,6 +8,12 @@ export class PixelRenderer {
       alpha: false,
     });
 
+    // Disable image smoothing for crisp pixels
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.mozImageSmoothingEnabled = false;
+    this.ctx.webkitImageSmoothingEnabled = false;
+    this.ctx.msImageSmoothingEnabled = false;
+
     // Video dimensions
     this.videoWidth = 0;
     this.videoHeight = 0;
@@ -19,6 +25,10 @@ export class PixelRenderer {
     // Store default grid for scaling
     this.defaultGridRows = 20;
     this.defaultGridCols = 30;
+
+    // Store filter values for combining multiple filters
+    this.hueRotation = 0;
+    this.blurAmount = 0;
 
     // Off-screen canvas for video sampling
     this.offscreenCanvas = document.createElement("canvas");
@@ -77,7 +87,27 @@ export class PixelRenderer {
   }
 
   applyHueRotation(degrees) {
-    this.canvas.style.filter = `hue-rotate(${degrees}deg)`;
+    this.hueRotation = degrees;
+    this.updateFilters();
+  }
+
+  applyBlur(pixels) {
+    this.blurAmount = pixels;
+    this.updateFilters();
+  }
+
+  updateFilters() {
+    const filters = [];
+
+    if (this.hueRotation !== 0) {
+      filters.push(`hue-rotate(${this.hueRotation}deg)`);
+    }
+
+    if (this.blurAmount !== 0) {
+      filters.push(`blur(${this.blurAmount}px)`);
+    }
+
+    this.canvas.style.filter = filters.length > 0 ? filters.join(" ") : "none";
   }
 
   setGridSize(rows, cols) {

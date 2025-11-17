@@ -23,6 +23,8 @@ class PixelWebcamApp {
         scaleValue: "scaleValue",
         hueInput: "hueRotate",
         hueValue: "hueValue",
+        blurInput: "blurAmount",
+        blurValue: "blurValue",
         rowsInput: "gridRows",
         colsInput: "gridCols",
       });
@@ -70,6 +72,11 @@ class PixelWebcamApp {
     // Hue rotation changes
     this.ui.onHueChange((hue) => {
       this.renderer.applyHueRotation(hue);
+    });
+
+    // Blur changes
+    this.ui.onBlurChange((blur) => {
+      this.renderer.applyBlur(blur);
     });
 
     // Manual grid size changes

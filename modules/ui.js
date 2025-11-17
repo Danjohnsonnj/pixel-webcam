@@ -7,12 +7,15 @@ export class UIController {
     this.scaleValue = document.getElementById(elements.scaleValue);
     this.hueInput = document.getElementById(elements.hueInput);
     this.hueValue = document.getElementById(elements.hueValue);
+    this.blurInput = document.getElementById(elements.blurInput);
+    this.blurValue = document.getElementById(elements.blurValue);
     this.rowsInput = document.getElementById(elements.rowsInput);
     this.colsInput = document.getElementById(elements.colsInput);
 
     this.gridChangeCallback = null;
     this.scaleChangeCallback = null;
     this.hueChangeCallback = null;
+    this.blurChangeCallback = null;
 
     // Store default grid values for scaling
     this.defaultRows = 20;
@@ -35,6 +38,11 @@ export class UIController {
     // Handle hue rotation changes
     this.hueInput.addEventListener("input", () => {
       this.handleHueChange();
+    });
+
+    // Handle blur changes
+    this.blurInput.addEventListener("input", () => {
+      this.handleBlurChange();
     });
 
     // Handle manual grid size changes (resets scale)
@@ -77,6 +85,15 @@ export class UIController {
     }
   }
 
+  handleBlurChange() {
+    const blur = parseInt(this.blurInput.value, 10);
+    this.blurValue.textContent = blur;
+
+    if (this.blurChangeCallback) {
+      this.blurChangeCallback(blur);
+    }
+  }
+
   resetScale() {
     this.scaleInput.value = 1;
     this.scaleValue.textContent = "1.0";
@@ -105,6 +122,10 @@ export class UIController {
 
   onHueChange(callback) {
     this.hueChangeCallback = callback;
+  }
+
+  onBlurChange(callback) {
+    this.blurChangeCallback = callback;
   }
 
   setDefaultGrid(rows, cols) {
