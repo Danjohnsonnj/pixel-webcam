@@ -76,6 +76,10 @@ export class PixelRenderer {
     );
   }
 
+  applyHueRotation(degrees) {
+    this.canvas.style.filter = `hue-rotate(${degrees}deg)`;
+  }
+
   setGridSize(rows, cols) {
     this.gridRows = Math.max(1, Math.min(200, rows));
     this.gridCols = Math.max(1, Math.min(200, cols));

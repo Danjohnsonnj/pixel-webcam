@@ -21,6 +21,8 @@ class PixelWebcamApp {
         controlsPanel: "controls",
         scaleInput: "gridScale",
         scaleValue: "scaleValue",
+        hueInput: "hueRotate",
+        hueValue: "hueValue",
         rowsInput: "gridRows",
         colsInput: "gridCols",
       });
@@ -63,6 +65,11 @@ class PixelWebcamApp {
     this.ui.onScaleChange((scale) => {
       this.renderer.applyScale(scale);
       this.ui.setGridSize(this.renderer.gridRows, this.renderer.gridCols);
+    });
+
+    // Hue rotation changes
+    this.ui.onHueChange((hue) => {
+      this.renderer.applyHueRotation(hue);
     });
 
     // Manual grid size changes

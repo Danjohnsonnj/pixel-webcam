@@ -5,11 +5,14 @@ export class UIController {
     this.controlsPanel = document.getElementById(elements.controlsPanel);
     this.scaleInput = document.getElementById(elements.scaleInput);
     this.scaleValue = document.getElementById(elements.scaleValue);
+    this.hueInput = document.getElementById(elements.hueInput);
+    this.hueValue = document.getElementById(elements.hueValue);
     this.rowsInput = document.getElementById(elements.rowsInput);
     this.colsInput = document.getElementById(elements.colsInput);
 
     this.gridChangeCallback = null;
     this.scaleChangeCallback = null;
+    this.hueChangeCallback = null;
 
     // Store default grid values for scaling
     this.defaultRows = 20;
@@ -27,6 +30,11 @@ export class UIController {
     // Handle scale changes
     this.scaleInput.addEventListener("input", () => {
       this.handleScaleChange();
+    });
+
+    // Handle hue rotation changes
+    this.hueInput.addEventListener("input", () => {
+      this.handleHueChange();
     });
 
     // Handle manual grid size changes (resets scale)
@@ -60,6 +68,15 @@ export class UIController {
     }
   }
 
+  handleHueChange() {
+    const hue = parseInt(this.hueInput.value, 10);
+    this.hueValue.textContent = hue;
+
+    if (this.hueChangeCallback) {
+      this.hueChangeCallback(hue);
+    }
+  }
+
   resetScale() {
     this.scaleInput.value = 1;
     this.scaleValue.textContent = "1.0";
@@ -84,6 +101,10 @@ export class UIController {
 
   onScaleChange(callback) {
     this.scaleChangeCallback = callback;
+  }
+
+  onHueChange(callback) {
+    this.hueChangeCallback = callback;
   }
 
   setDefaultGrid(rows, cols) {
