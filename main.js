@@ -37,6 +37,9 @@ class PixelWebcamApp {
       this.renderer.setVideoDimensions(videoWidth, videoHeight);
       this.renderer.updateCanvasSize();
 
+      // Sync UI inputs with calculated grid
+      this.ui.setGridSize(this.renderer.gridRows, this.renderer.gridCols);
+
       // Start rendering loop
       this.startRenderLoop();
 

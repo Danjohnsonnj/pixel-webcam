@@ -33,6 +33,30 @@ export class PixelRenderer {
     this.videoHeight = height;
     this.offscreenCanvas.width = width;
     this.offscreenCanvas.height = height;
+
+    // Calculate default grid based on viewport and video aspect ratio
+    this.calculateDefaultGrid();
+  }
+
+  calculateDefaultGrid() {
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const videoAspectRatio = this.videoWidth / this.videoHeight;
+
+    // Set the larger dimension to 100
+    if (viewportWidth > viewportHeight) {
+      // Landscape viewport
+      this.gridCols = 100;
+      this.gridRows = Math.ceil(100 / videoAspectRatio);
+    } else {
+      // Portrait viewport
+      this.gridRows = 100;
+      this.gridCols = Math.ceil(100 * videoAspectRatio);
+    }
+
+    console.log(
+      `Default grid calculated: ${this.gridRows} rows x ${this.gridCols} cols`
+    );
   }
 
   setGridSize(rows, cols) {

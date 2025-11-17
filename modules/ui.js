@@ -59,4 +59,9 @@ export class UIController {
       cols: parseInt(this.colsInput.value, 10),
     };
   }
+
+  setGridSize(rows, cols) {
+    this.rowsInput.value = rows;
+    this.colsInput.value = cols;
+  }
 }
