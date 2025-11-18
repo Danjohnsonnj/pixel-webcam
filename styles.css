@@ -101,6 +101,28 @@ body {
     background: rgba(255, 255, 255, 0.15);
 }
 
+.control-group select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 200px;
+    cursor: pointer;
+}
+
+.control-group select:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.control-group select option {
+    background: #1a1a1a;
+    color: white;
+}
+
 .control-group input[type="range"] {
     width: 120px;
     height: 4px;

@@ -3,6 +3,10 @@ export class UIController {
   constructor(elements) {
     this.toggleBtn = document.getElementById(elements.toggleBtn);
     this.controlsPanel = document.getElementById(elements.controlsPanel);
+    this.cameraSelect = document.getElementById(elements.cameraSelect);
+    this.cameraSelectGroup = document.getElementById(
+      elements.cameraSelectGroup
+    );
     this.scaleInput = document.getElementById(elements.scaleInput);
     this.scaleValue = document.getElementById(elements.scaleValue);
     this.hueInput = document.getElementById(elements.hueInput);
@@ -16,6 +20,7 @@ export class UIController {
     this.scaleChangeCallback = null;
     this.hueChangeCallback = null;
     this.blurChangeCallback = null;
+    this.cameraChangeCallback = null;
 
     // Store default grid values for scaling
     this.defaultRows = 20;
@@ -28,6 +33,11 @@ export class UIController {
     // Toggle controls visibility
     this.toggleBtn.addEventListener("click", () => {
       this.controlsPanel.classList.toggle("hidden");
+    });
+
+    // Handle camera changes
+    this.cameraSelect.addEventListener("change", () => {
+      this.handleCameraChange();
     });
 
     // Handle scale changes
@@ -73,6 +83,14 @@ export class UIController {
 
     if (this.scaleChangeCallback) {
       this.scaleChangeCallback(scale);
+    }
+  }
+
+  handleCameraChange() {
+    const deviceId = this.cameraSelect.value;
+
+    if (this.cameraChangeCallback) {
+      this.cameraChangeCallback(deviceId);
     }
   }
 
@@ -126,6 +144,37 @@ export class UIController {
 
   onBlurChange(callback) {
     this.blurChangeCallback = callback;
+  }
+
+  onCameraChange(callback) {
+    this.cameraChangeCallback = callback;
+  }
+
+  populateCameras(cameras, currentDeviceId) {
+    // Clear existing options
+    this.cameraSelect.innerHTML = "";
+
+    if (cameras.length <= 1) {
+      // Hide camera selector if only one camera
+      this.cameraSelectGroup.style.display = "none";
+      return;
+    }
+
+    // Show camera selector
+    this.cameraSelectGroup.style.display = "flex";
+
+    // Populate options
+    cameras.forEach((camera, index) => {
+      const option = document.createElement("option");
+      option.value = camera.deviceId;
+      option.textContent = camera.label || `Camera ${index + 1}`;
+
+      if (camera.deviceId === currentDeviceId) {
+        option.selected = true;
+      }
+
+      this.cameraSelect.appendChild(option);
+    });
   }
 
   setDefaultGrid(rows, cols) {
