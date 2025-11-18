@@ -27,6 +27,7 @@ class PixelWebcamApp {
         hueValue: "hueValue",
         blurInput: "blurAmount",
         blurValue: "blurValue",
+        randomizeCheckbox: "randomize",
         rowsInput: "gridRows",
         colsInput: "gridCols",
       });
@@ -88,6 +89,11 @@ class PixelWebcamApp {
     // Blur changes
     this.ui.onBlurChange((blur) => {
       this.renderer.applyBlur(blur);
+    });
+
+    // Randomize changes
+    this.ui.onRandomizeChange((enabled) => {
+      this.renderer.setRandomize(enabled);
     });
 
     // Manual grid size changes

@@ -13,6 +13,9 @@ export class UIController {
     this.hueValue = document.getElementById(elements.hueValue);
     this.blurInput = document.getElementById(elements.blurInput);
     this.blurValue = document.getElementById(elements.blurValue);
+    this.randomizeCheckbox = document.getElementById(
+      elements.randomizeCheckbox
+    );
     this.rowsInput = document.getElementById(elements.rowsInput);
     this.colsInput = document.getElementById(elements.colsInput);
 
@@ -21,6 +24,7 @@ export class UIController {
     this.hueChangeCallback = null;
     this.blurChangeCallback = null;
     this.cameraChangeCallback = null;
+    this.randomizeChangeCallback = null;
 
     // Store default grid values for scaling
     this.defaultRows = 20;
@@ -53,6 +57,11 @@ export class UIController {
     // Handle blur changes
     this.blurInput.addEventListener("input", () => {
       this.handleBlurChange();
+    });
+
+    // Handle randomize toggle
+    this.randomizeCheckbox.addEventListener("change", () => {
+      this.handleRandomizeChange();
     });
 
     // Handle manual grid size changes (resets scale)
@@ -112,6 +121,14 @@ export class UIController {
     }
   }
 
+  handleRandomizeChange() {
+    const isRandomized = this.randomizeCheckbox.checked;
+
+    if (this.randomizeChangeCallback) {
+      this.randomizeChangeCallback(isRandomized);
+    }
+  }
+
   resetScale() {
     this.scaleInput.value = 1;
     this.scaleValue.textContent = "1.0";
@@ -148,6 +165,10 @@ export class UIController {
 
   onCameraChange(callback) {
     this.cameraChangeCallback = callback;
+  }
+
+  onRandomizeChange(callback) {
+    this.randomizeChangeCallback = callback;
   }
 
   populateCameras(cameras, currentDeviceId) {

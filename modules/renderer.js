@@ -30,6 +30,10 @@ export class PixelRenderer {
     this.hueRotation = 0;
     this.blurAmount = 0;
 
+    // Randomization
+    this.isRandomized = false;
+    this.coordinateMap = [];
+
     // Off-screen canvas for video sampling
     this.offscreenCanvas = document.createElement("canvas");
     this.offscreenCtx = this.offscreenCanvas.getContext("2d", {
@@ -81,6 +85,7 @@ export class PixelRenderer {
     this.gridRows = Math.max(1, Math.round(this.defaultGridRows * scale));
     this.gridCols = Math.max(1, Math.round(this.defaultGridCols * scale));
     this.updateCanvasSize();
+    this.generateCoordinateMap(); // Regenerate map when grid size changes
     console.log(
       `Grid scaled to: ${this.gridRows} rows x ${this.gridCols} cols (${scale}x)`
     );
@@ -94,6 +99,34 @@ export class PixelRenderer {
   applyBlur(pixels) {
     this.blurAmount = pixels;
     this.updateFilters();
+  }
+
+  setRandomize(enabled) {
+    this.isRandomized = enabled;
+    if (enabled) {
+      this.generateCoordinateMap();
+    }
+    console.log(`Randomize: ${enabled ? "enabled" : "disabled"}`);
+  }
+
+  generateCoordinateMap() {
+    // Create array of all grid coordinates
+    const totalCells = this.gridRows * this.gridCols;
+    const coordinates = [];
+
+    for (let row = 0; row < this.gridRows; row++) {
+      for (let col = 0; col < this.gridCols; col++) {
+        coordinates.push({ row, col });
+      }
+    }
+
+    // Shuffle using Fisher-Yates algorithm
+    for (let i = totalCells - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [coordinates[i], coordinates[j]] = [coordinates[j], coordinates[i]];
+    }
+
+    this.coordinateMap = coordinates;
   }
 
   updateFilters() {
@@ -113,6 +146,7 @@ export class PixelRenderer {
   setGridSize(rows, cols) {
     this.gridRows = Math.max(1, Math.min(200, rows));
     this.gridCols = Math.max(1, Math.min(200, cols));
+    this.generateCoordinateMap(); // Regenerate map when grid size changes
     console.log(`Grid size updated: ${this.gridRows}x${this.gridCols}`);
     this.updateCanvasSize();
   }
@@ -189,8 +223,20 @@ export class PixelRenderer {
     // Render each grid cell
     for (let row = 0; row < this.gridRows; row++) {
       for (let col = 0; col < this.gridCols; col++) {
-        const startX = col * blockWidth;
-        const startY = row * blockHeight;
+        // Determine source coordinates (where to sample from video)
+        let sourceRow = row;
+        let sourceCol = col;
+
+        if (this.isRandomized && this.coordinateMap.length > 0) {
+          // Use randomized coordinate mapping
+          const index = row * this.gridCols + col;
+          const sourceCoord = this.coordinateMap[index];
+          sourceRow = sourceCoord.row;
+          sourceCol = sourceCoord.col;
+        }
+
+        const startX = sourceCol * blockWidth;
+        const startY = sourceRow * blockHeight;
 
         // Get average color for this block
         const color = ColorProcessor.getAverageColor(
@@ -202,7 +248,7 @@ export class PixelRenderer {
           this.videoWidth
         );
 
-        // Draw pixel block
+        // Draw pixel block at destination position (row, col)
         this.ctx.fillStyle = ColorProcessor.toRGBString(color);
         this.ctx.fillRect(col, row, 1, 1);
       }

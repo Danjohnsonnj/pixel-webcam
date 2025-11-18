@@ -123,6 +123,21 @@ body {
     color: white;
 }
 
+.control-group input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+.control-group label[for="randomize"] {
+    display: flex;
+    align-items: center;
+    text-transform: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
 .control-group input[type="range"] {
     width: 120px;
     height: 4px;

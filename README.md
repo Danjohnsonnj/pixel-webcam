@@ -7,6 +7,7 @@ A vanilla JavaScript web application that captures webcam video and renders it a
 - Real-time webcam capture and pixelated rendering
 - Multiple camera support with device switching
 - Dynamic grid scale (0.1x to 3x)
+- Randomized pixel shuffling effect
 - Hue rotation effect (0-360°)
 - Blur effect (0-20px)
 - Manual grid size control (rows and columns)
@@ -55,8 +56,9 @@ Open `http://localhost:8000` in a modern browser (Chrome, Safari, Firefox).
 4. **Scale slider** - Adjust pixel resolution (0.1x = large pixels, 3x = small pixels)
 5. **Hue slider** - Rotate colors through the spectrum (0-360°)
 6. **Blur slider** - Add blur effect for artistic looks (0-20px)
-7. **Rows/Columns** - Manually fine-tune grid size
-8. Display automatically adapts to window size while maintaining aspect ratio
+7. **Randomize checkbox** - Shuffle pixel positions for a scrambled effect
+8. **Rows/Columns** - Manually fine-tune grid size
+9. Display automatically adapts to window size while maintaining aspect ratio
 
 ## Browser Support
 
